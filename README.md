@@ -10,7 +10,7 @@ A powerful, production-grade Retrieval-Augmented Generation (RAG) system built w
 * **Granular Metadata Tracking**: Tracks document source, sheet names, and row indices for tabular files, allowing precision citation in responses.
 * **Deterministic Chunking & Deduplication**: Generates content-hash IDs to prevent duplicate vectors in Pinecone upon re-upload.
 * **Source Filtering**: Filter responses by selecting specific active documents from the knowledge base.
-* **Chat History Management**: Full local chat history persistency using **Prisma** and **SQLite**.
+* **Chat History Management**: Full local chat history persistency using **Prisma** and **MongoDB**.
 * **Modern Premium UI**: Sleek, fully responsive dashboard built with **Tailwind CSS v4**, **Framer Motion** animations, and Radix UI primitives.
 * **User Authentication**: Integrated email-based login/signup flows via **NextAuth v5**.
 
@@ -28,7 +28,7 @@ A powerful, production-grade Retrieval-Augmented Generation (RAG) system built w
 
 ### Frontend
 * **Language/Framework**: TypeScript, Next.js 16 (App Router), React 19
-* **Database / ORM**: Prisma, SQLite
+* **Database / ORM**: Prisma, MongoDB
 * **Authentication**: NextAuth.js (v5 Beta)
 * **Styling & Animations**: Tailwind CSS v4, Framer Motion
 * **UI Components**: Lucide React, Radix UI
@@ -68,7 +68,7 @@ GROQ_API_KEY=your_groq_api_key
 
 ### 2. Frontend `.env` (`web/` Directory)
 ```env
-DATABASE_URL="file:./dev.db"
+DATABASE_URL="mongodb://localhost:27017/rag-chatbot"
 NEXTAUTH_SECRET=your_nextauth_jwt_secret_key
 NEXT_PUBLIC_API_URL="http://localhost:8000"
 ```

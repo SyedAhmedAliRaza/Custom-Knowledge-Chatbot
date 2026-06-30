@@ -3,12 +3,12 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "mongodb"
   url      = env("DATABASE_URL")
 }
 
 model User {
-  id        String        @id @default(cuid())
+  id        String        @id @default(auto()) @map("_id") @db.ObjectId
   name      String?
   email     String        @unique
   password  String
@@ -21,8 +21,8 @@ model User {
 }
 
 model Conversation {
-  id        String        @id @default(cuid())
-  userId    String
+  id        String        @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String        @db.ObjectId
   title     String
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
@@ -32,9 +32,9 @@ model Conversation {
 }
 
 model ChatHistory {
-  id             String       @id @default(cuid())
-  userId         String
-  conversationId String
+  id             String       @id @default(auto()) @map("_id") @db.ObjectId
+  userId         String       @db.ObjectId
+  conversationId String       @db.ObjectId
   query          String
   response       String
   createdAt      DateTime     @default(now())
@@ -44,8 +44,8 @@ model ChatHistory {
 }
 
 model Document {
-  id        String   @id @default(cuid())
-  userId    String
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
   name      String
   size      Int
   createdAt DateTime @default(now())
