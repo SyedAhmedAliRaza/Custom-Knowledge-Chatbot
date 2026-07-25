@@ -1,39 +1,19 @@
-"""
-Document Loader Module
-Handles converting uploaded files (Excel, CSV, TXT, MD, PDF, DOCX) into LangChain Document objects.
-"""
-
 import pandas as pd
 from io import BytesIO
 from langchain_core.documents import Document
 
 
 def load_excel(file) -> list[Document]:
-    """
-    Load an Excel file and convert each row into a LangChain Document.
-    
-    Each row becomes a separate document with all column values concatenated.
-    Metadata includes the sheet name, row index, and source filename.
-    
-    Args:
-        file: An uploaded file object (.xlsx or .xls)
-    
-    Returns:
-        List of Document objects
-    """
     documents = []
     filename = file.name
 
     try:
-        # Read all sheets from the Excel file
         excel_data = pd.read_excel(BytesIO(file.read()), sheet_name=None, engine="openpyxl")
 
         for sheet_name, df in excel_data.items():
-            # Drop completely empty rows
             df = df.dropna(how="all")
 
             for row_idx, row in df.iterrows():
-                # Build text content from all columns
                 row_parts = []
                 for col_name, value in row.items():
                     if pd.notna(value):
@@ -59,23 +39,10 @@ def load_excel(file) -> list[Document]:
 
 
 def load_csv(file) -> list[Document]:
-    """
-    Load a CSV file and convert each row into a LangChain Document.
-    
-    Each row becomes a separate document with all column values concatenated.
-    Metadata includes the row index and source filename.
-    
-    Args:
-        file: An uploaded file object (.csv)
-    
-    Returns:
-        List of Document objects
-    """
     documents = []
     filename = file.name
 
     try:
-        # Read CSV from BytesIO. Try UTF-8 first, fallback to Latin-1
         try:
             df = pd.read_csv(BytesIO(file.read()))
         except UnicodeDecodeError:
@@ -109,17 +76,6 @@ def load_csv(file) -> list[Document]:
 
 
 def load_text(file) -> list[Document]:
-    """
-    Load a text file (.txt or .md) into a LangChain Document.
-    
-    The entire file content becomes a single Document.
-    
-    Args:
-        file: An uploaded file object (.txt or .md)
-    
-    Returns:
-        List containing a single Document object
-    """
     filename = file.name
 
     try:
@@ -142,20 +98,8 @@ def load_text(file) -> list[Document]:
 
 
 def load_pdf(file) -> list[Document]:
-    """
-    Load a PDF file (.pdf) into a LangChain Document.
-    
-    Extracts text from all pages and merges them into a single Document.
-    
-    Args:
-        file: An uploaded file object (.pdf)
-    
-    Returns:
-        List containing a single Document object
-    """
     filename = file.name
     try:
-        # pyrefly: ignore [missing-import]
         from pypdf import PdfReader
         reader = PdfReader(BytesIO(file.read()))
         text_parts = []
@@ -181,20 +125,8 @@ def load_pdf(file) -> list[Document]:
 
 
 def load_docx(file) -> list[Document]:
-    """
-    Load a Word file (.docx) into a LangChain Document.
-    
-    Extracts paragraphs and merges them into a single Document.
-    
-    Args:
-        file: An uploaded file object (.docx)
-    
-    Returns:
-        List containing a single Document object
-    """
     filename = file.name
     try:
-        # pyrefly: ignore [missing-import]
         from docx import Document as DocxDocument
         docx_file = DocxDocument(BytesIO(file.read()))
         text_parts = []
@@ -219,17 +151,6 @@ def load_docx(file) -> list[Document]:
 
 
 def process_uploaded_files(files) -> list[Document]:
-    """
-    Process a list of uploaded files and convert them into LangChain Documents.
-    
-    Dispatches to the correct loader based on file extension.
-    
-    Args:
-        files: List of uploaded file objects
-    
-    Returns:
-        Flat list of all Document objects from all files
-    """
     all_documents = []
     supported_excel = {".xlsx", ".xls"}
     supported_csv = {".csv"}
@@ -238,7 +159,6 @@ def process_uploaded_files(files) -> list[Document]:
     supported_docx = {".docx"}
 
     for file in files:
-        # Reset file pointer in case it was read before
         file.seek(0)
 
         filename = file.name.lower()

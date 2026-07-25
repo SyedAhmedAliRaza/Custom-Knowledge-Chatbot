@@ -10,7 +10,6 @@ export async function saveDocumentMetadata(filename: string, size: number) {
     throw new Error("Unauthorized")
   }
 
-  // Check if document already exists for this user to avoid duplicates
   const existing = await prisma.document.findFirst({
     where: {
       userId: session.user.id,
@@ -50,12 +49,10 @@ export async function deleteDocument(id: string, filename: string) {
     throw new Error("Unauthorized")
   }
 
-  // Delete from Prisma
   await prisma.document.delete({
     where: { id, userId: session.user.id }
   })
 
-  // Delete from Pinecone via FastAPI
   try {
     const res = await fetch("http://127.0.0.1:8000/delete_document", {
       method: "POST",

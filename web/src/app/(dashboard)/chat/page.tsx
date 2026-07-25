@@ -43,7 +43,6 @@ function ChatContent() {
 
   const scrollRef = useRef<HTMLDivElement>(null)
 
-  // Load past chats and documents
   useEffect(() => {
     getDocuments().then(docs => setPastDocuments(docs)).catch(console.error)
 
@@ -96,7 +95,6 @@ function ChatContent() {
           await saveDocumentMetadata(file.name, file.size)
         }
 
-        // Refresh past documents
         getDocuments().then(docs => setPastDocuments(docs)).catch(console.error)
       } catch (err) {
         console.error("Failed to process files on backend", err)
@@ -147,7 +145,6 @@ function ChatContent() {
       }
       setMessages(prev => [...prev, botMessage])
       if (!conversationId && res.conversationId) {
-        // We started a new conversation, update URL
         router.push(`/chat?id=${res.conversationId}`)
       }
     } else {
@@ -164,7 +161,6 @@ function ChatContent() {
 
   return (
     <div className="flex h-full p-4 gap-4 relative">
-      {/* Left Panel Toggle Button */}
       <Button
         variant="outline"
         size="icon"
@@ -174,7 +170,6 @@ function ChatContent() {
         {isLeftPanelOpen ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
       </Button>
 
-      {/* Left Panel: Data Sources */}
       <div className={`flex flex-col gap-4 transition-all duration-300 ${isLeftPanelOpen ? "w-80" : "w-0 overflow-hidden opacity-0"}`}>
         <Card className="flex-1 shadow-sm border-border/50 bg-background/50 backdrop-blur-sm flex flex-col pt-8">
           <CardHeader className="pb-2">
@@ -185,7 +180,6 @@ function ChatContent() {
           </CardHeader>
           <CardContent className="space-y-4 flex-1 flex flex-col overflow-hidden">
 
-            {/* Active Documents Drop Zone */}
             <div
               className="border-2 border-dashed border-primary/50 rounded-xl p-4 flex flex-col bg-primary/5 min-h-[120px]"
               onDrop={handleDropToActive}
@@ -206,7 +200,6 @@ function ChatContent() {
               )}
             </div>
 
-            {/* Upload Area */}
             <div className="border border-border rounded-xl p-4 flex flex-col items-center justify-center text-center bg-secondary/30 hover:bg-secondary/50 transition-colors cursor-pointer relative">
               <input
                 type="file"
@@ -219,7 +212,6 @@ function ChatContent() {
               <p className="text-[10px] text-muted-foreground mt-1">XLSX, CSV, TXT, MD, PDF, DOCX</p>
             </div>
 
-            {/* Past Documents List */}
             <div className="flex-1 overflow-hidden flex flex-col">
               <h3 className="text-sm font-semibold mb-2">Past Documents</h3>
               <ScrollArea className="flex-1 pr-3">
@@ -256,7 +248,6 @@ function ChatContent() {
         </Card>
       </div>
 
-      {/* Right Panel: Chat Interface */}
       <Card className="flex-1 flex flex-col shadow-sm border-border/50 ml-0 overflow-hidden">
         <CardHeader className="border-b border-border/50 px-6 py-4">
           <CardTitle className="text-xl flex items-center justify-center gap-2">

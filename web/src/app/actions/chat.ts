@@ -18,14 +18,12 @@ export async function processChatQuery(formData: FormData, activeDocuments: stri
     let chatHistoryStr = "";
 
     if (currentConversationId) {
-      // Fetch past chats to feed into LLM
       const pastChats = await prisma.chatHistory.findMany({
         where: { conversationId: currentConversationId, userId: session.user.id },
         orderBy: { createdAt: 'asc' }
       });
       chatHistoryStr = pastChats.map(c => `User: ${c.query}\nAssistant: ${c.response}`).join("\n\n");
     } else {
-      // Create new conversation
       const newConv = await prisma.conversation.create({
         data: {
           userId: session.user.id,
@@ -35,7 +33,6 @@ export async function processChatQuery(formData: FormData, activeDocuments: stri
       currentConversationId = newConv.id;
     }
 
-    // Send to Python FastAPI backend
     const apiResponse = await fetch("http://127.0.0.1:8000/chat", {
       method: "POST",
       headers: {
@@ -55,10 +52,8 @@ export async function processChatQuery(formData: FormData, activeDocuments: stri
     
     const data = await apiResponse.json();
     
-    // Format response to save to db
     const responseText = data.answer;
     
-    // Save to database
     const chat = await prisma.chatHistory.create({
       data: {
         userId: session.user.id,
